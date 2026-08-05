@@ -16,6 +16,7 @@ const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 640;
 const PRIVATE_FILE_NAME = /^[0-9a-f-]+\.jpg$/i;
 const NVIDIA_CHAT_COMPLETIONS_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+const NVIDIA_OCR_URL = "https://ai.api.nvidia.com/v1/cv/nvidia/nemotron-ocr-v2";
 
 function getUploadDirectory() {
   return process.env.UPLOAD_DIR ?? path.join(process.cwd(), "uploads");
@@ -137,6 +138,16 @@ async function callNvidiaModel(
   return messageContent(await response.json());
 }
 
+async function callNvidiaOcr(apiKey: string, imageDataUrl: string): Promise<unknown> {
+  const response = await fetch(NVIDIA_OCR_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ input: [{ type: "image_url", url: imageDataUrl }] }),
+  });
+  if (!response.ok) throw new Error("NVIDIA OCR request failed.");
+  return response.json();
+}
+
 export async function runEquipmentInspection({
   imagePath,
   criteria,
@@ -147,7 +158,8 @@ export async function runEquipmentInspection({
   const { NVIDIA_API_KEY } = getServerEnv();
   const image = await readFile(getPrivateImagePath(imagePath));
   const imageDataUrl = `data:image/jpeg;base64,${image.toString("base64")}`;
-  const ocrContent = await callNvidiaModel(NVIDIA_API_KEY, "nvidia/nemotron-ocr-v2", [
+  const ocrContent = await callNvidiaOcr(NVIDIA_API_KEY, imageDataUrl);
+  /* const legacyOcrContent = await callNvidiaModel(NVIDIA_API_KEY, "nvidia/nemotron-ocr-v2", [
     {
       role: "system",
       content:
@@ -160,8 +172,8 @@ export async function runEquipmentInspection({
         { type: "image_url", image_url: { url: imageDataUrl } },
       ],
     },
-  ]);
-  const ocr = normalizeOcrResponse(parseModelJson(ocrContent));
+  ]); */
+  const ocr = normalizeOcrResponse(ocrContent);
   const visionContent = await callNvidiaModel(
     NVIDIA_API_KEY,
     "nvidia/nemotron-nano-12b-v2-vl",

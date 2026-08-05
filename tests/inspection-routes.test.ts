@@ -250,7 +250,7 @@ describe("NVIDIA inspection orchestration", () => {
     fetchMock
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ choices: [{ message: { content: `\`\`\`json\n${JSON.stringify(ocr)}\n\`\`\`` } }] }),
+          JSON.stringify(ocr),
           { status: 200 },
         ),
       )
@@ -276,9 +276,12 @@ describe("NVIDIA inspection orchestration", () => {
     expect(result).toEqual({ ocr, vision });
     const ocrOptions = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(ocrOptions.headers).toMatchObject({ Authorization: "Bearer nvidia-secret" });
-    expect(JSON.parse(ocrOptions.body as string).model).toBe(
-      "nvidia/nemotron-ocr-v2",
-    );
+    expect(ocrOptions.headers).toMatchObject({
+      Accept: "application/json",
+    });
+    expect(JSON.parse(ocrOptions.body as string)).toMatchObject({
+      input: [{ type: "image_url", url: expect.stringMatching(/^data:image\/jpeg;base64,/) }],
+    });
     const visionRequest = JSON.parse(fetchMock.mock.calls[1]?.[1]?.body as string);
     expect(visionRequest.model).toBe("nvidia/nemotron-nano-12b-v2-vl");
     expect(visionRequest.messages[1].content[1].text).toBe(`OCR 근거: ${JSON.stringify(ocr)}`);
@@ -288,7 +291,7 @@ describe("NVIDIA inspection orchestration", () => {
     fetchMock
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ choices: [{ message: { content: JSON.stringify(ocr) } }] }),
+          JSON.stringify(ocr),
           { status: 200 },
         ),
       )

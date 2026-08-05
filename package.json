@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "dev:lan": "next dev --hostname 0.0.0.0",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -13,8 +15,10 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
+    "@prisma/client": "^7.9.1",
     "bcryptjs": "^3.0.3",
     "next": "16.3.0",
+    "prisma": "^7.9.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sharp": "^0.35.3",
