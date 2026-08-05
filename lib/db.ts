@@ -1,5 +1,7 @@
-import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 
 import { getServerEnv } from "@/lib/env";
 
-export const sql = neon(getServerEnv().DATABASE_URL);
+export const sql = postgres(getServerEnv().DATABASE_URL, {
+  max: 10,
+});
