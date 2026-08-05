@@ -57,6 +57,14 @@ it("normalizes a complete OCR result", () => {
   });
 });
 
+it("allows inspection to continue when the OCR API returns a different response shape", () => {
+  expect(normalizeOcrResponse({ data: [{ text: "P-201" }] })).toEqual({
+    extractedText: [],
+    readings: [],
+    unreadableAreas: [],
+  });
+});
+
 it("rejects an anomaly with an unsupported severity", () => {
   expect(() =>
     normalizeVisionResponse({

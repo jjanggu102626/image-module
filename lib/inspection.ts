@@ -31,7 +31,18 @@ export function getPrivateImagePath(fileName: string): string {
 }
 
 export function normalizeOcrResponse(value: unknown): OcrResult {
-  return ocrResultSchema.parse(value);
+  const result = ocrResultSchema.safeParse(value);
+  if (result.success) {
+    return result.data;
+  }
+
+  // The OCR endpoint has its own response contract. A display-mapping mismatch
+  // must not prevent the Vision model from inspecting the original image.
+  return {
+    extractedText: [],
+    readings: [],
+    unreadableAreas: [],
+  };
 }
 
 export function normalizeVisionResponse(value: unknown): VisionResult {
@@ -186,8 +197,10 @@ export async function runEquipmentInspection({
       {
         role: "user",
         content: [
-          { type: "text", text: `판정 기준: ${criteria}` },
-          { type: "text", text: `OCR 근거: ${JSON.stringify(ocr)}` },
+          {
+            type: "text",
+            text: `판정 기준: ${criteria}\nOCR 근거: ${JSON.stringify(ocr)}`,
+          },
           { type: "image_url", image_url: { url: imageDataUrl } },
         ],
       },

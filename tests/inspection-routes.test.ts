@@ -284,7 +284,12 @@ describe("NVIDIA inspection orchestration", () => {
     });
     const visionRequest = JSON.parse(fetchMock.mock.calls[1]?.[1]?.body as string);
     expect(visionRequest.model).toBe("nvidia/nemotron-nano-12b-v2-vl");
-    expect(visionRequest.messages[1].content[1].text).toBe(`OCR 근거: ${JSON.stringify(ocr)}`);
+    expect(visionRequest.messages[1].content).toHaveLength(2);
+    expect(visionRequest.messages[1].content[0].text).toContain(`OCR 근거: ${JSON.stringify(ocr)}`);
+    expect(visionRequest.messages[1].content[1]).toMatchObject({
+      type: "image_url",
+      image_url: { url: expect.stringMatching(/^data:image\/jpeg;base64,/) },
+    });
   });
 
   it("rejects malformed Vision JSON without leaking the NVIDIA key", async () => {

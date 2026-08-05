@@ -85,6 +85,7 @@ export async function POST(request: Request) {
 
     return Response.json(toInspectionListItem(row), { status: 201 });
   } catch {
+    console.error("Inspection processing failed before the inspection record was saved.");
     if (savedImage) {
       try {
         await removePrivateImage(savedImage.fileName);

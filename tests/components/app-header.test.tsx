@@ -19,6 +19,19 @@ afterEach(() => {
   replace.mockReset();
 });
 
+it("uses browser-native navigation for the inspection tabs", () => {
+  render(<AppHeader email="worker@example.com" />);
+
+  for (const name of ["새 검사", "검사 이력"]) {
+    const link = screen.getByRole("link", { name });
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+
+    link.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  }
+});
+
 it("keeps the user on the page and announces an error when logout fails", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 500 })));
   render(<AppHeader email="worker@example.com" />);

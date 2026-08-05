@@ -20,7 +20,8 @@ function responseError(payload: unknown) {
 }
 
 export function InspectionForm({ onCreated }: InspectionFormProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [image, setImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [criteria, setCriteria] = useState("");
@@ -77,7 +78,8 @@ export function InspectionForm({ onCreated }: InspectionFormProps) {
       onCreated(payload as InspectionListItem);
       setImage(null);
       setCriteria("");
-      if (inputRef.current) inputRef.current.value = "";
+      if (galleryInputRef.current) galleryInputRef.current.value = "";
+      if (cameraInputRef.current) cameraInputRef.current.value = "";
       setPreviewUrl(null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "검사를 요청하지 못했습니다.");
@@ -90,8 +92,11 @@ export function InspectionForm({ onCreated }: InspectionFormProps) {
     <form className="inspection-form" onSubmit={handleSubmit}>
       <div className="form-field">
         <label htmlFor="inspection-image">설비 사진</label>
-        <input ref={inputRef} id="inspection-image" name="image" type="file" accept="image/*" capture="environment" onChange={handleImageChange} disabled={isPending} />
-        <p className="field-hint">카메라로 촬영하거나 사진을 선택하세요. 긴 변은 640px로 처리됩니다.</p>
+        <label htmlFor="inspection-image">앨범 또는 파일</label>
+        <input ref={galleryInputRef} id="inspection-image" name="image" type="file" accept="image/*" onChange={handleImageChange} disabled={isPending} />
+        <label htmlFor="inspection-camera">카메라 촬영</label>
+        <input ref={cameraInputRef} id="inspection-camera" name="camera" type="file" accept="image/*" capture="environment" onChange={handleImageChange} disabled={isPending} />
+        <p className="field-hint">사진을 선택하거나 카메라로 촬영하세요. 긴 변은 640px로 처리됩니다.</p>
       </div>
       {previewUrl ? (
         // Object URLs are only available in the browser, so they cannot use the Next.js image optimizer.

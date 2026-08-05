@@ -1,6 +1,6 @@
 "use client";
+/* eslint-disable @next/next/no-html-link-for-pages -- tabs use full document navigation on LAN devices. */
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -28,10 +28,10 @@ export function AppHeader({ email }: { email: string }) {
 
   return (
     <header className="app-header">
-      <Link className="app-brand" href="/">설비 검사</Link>
+      <a className="app-brand" href="/">설비 검사</a>
       <nav aria-label="주요 메뉴">
-        <Link href="/">새 검사</Link>
-        <Link href="/history">검사 이력</Link>
+        <a href="/">새 검사</a>
+        <a href="/history">검사 이력</a>
       </nav>
       <div className="account-actions">
         <span className="account-email">{email}</span>
