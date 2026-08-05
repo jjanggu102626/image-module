@@ -1,19 +1,22 @@
 import { redirect } from "next/navigation";
 
+import { toInspectionListItem, type InspectionRow } from "@/app/api/inspections/route";
+import { AppHeader } from "@/components/app-header";
+import { InspectionList } from "@/components/inspection-list";
 import { getCurrentUser } from "@/lib/auth";
+import { sql } from "@/lib/db";
 
 export default async function Home() {
   const user = await getCurrentUser();
+  if (!user) redirect("/login");
 
-  if (!user) {
-    redirect("/login");
-  }
+  const rows = (await sql`
+    SELECT id, verdict, confidence, summary, anomalies, ocr_result, created_at
+    FROM inspections
+    WHERE user_id = ${user.id}
+    ORDER BY created_at DESC, id DESC
+    LIMIT ${6}
+  `) as InspectionRow[];
 
-  return (
-    <main className="protected-page">
-      <p className="auth-eyebrow">설비 사진 판정</p>
-      <h1>환영합니다, {user.email}</h1>
-      <p>검사 기능을 준비하고 있습니다.</p>
-    </main>
-  );
+  return <main className="app-shell"><AppHeader email={user.email} /><InspectionList initialItems={rows.map(toInspectionListItem)} /></main>;
 }
